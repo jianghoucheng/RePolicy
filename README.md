@@ -36,9 +36,7 @@ mean. RePolicy-4B ranks first on four of six and best overall, at 4B parameters.
 | AgentDoG-4B | 87.93 | 80.24 | 48.99 | 82.85 | 90.25 | 87.87 | 79.69 |
 | **RePolicy-4B** | **99.40** | 82.17 | **62.79** | **88.11** | 97.23 | **99.20** | **88.15** |
 
-Ablations (Overall): base model 58.47 → cold-start SFT 86.95 → **RePolicy 88.15**.
-Removing explicit policy invocation costs 2.32 points; removing policy-context
-perturbation costs 0.68.
+Training stages (Overall): base model 58.47 → cold-start SFT 86.95 → **RePolicy 88.15**.
 
 ## Repository layout
 
@@ -202,13 +200,22 @@ To score predictions you generated yourself, with per-benchmark unsafe F1:
 ```bash
 python -m repolicy.evaluate \
   --predictions your_outputs.jsonl \
-  --references data/eval/benchmark_val.parquet
+  --references data/eval/benchmark_val.parquet \
+  --check-paper-splits
 ```
 
 `--predictions` is a JSONL whose rows carry the raw model text under
-`output`, `prediction`, `response`, or `solution`, in the same order as the
-reference file. Reported `unsafe_f1` treats `unsafe` as the positive class; the
-paper's Overall is the unweighted mean of the six per-benchmark values.
+`output`, `prediction`, `response`, or `solution` along with matching unique
+`sample_id` values in the same order as the reference file (configure custom
+keys via `--pred-id`, `--ref-id`, `--prediction-key`, `--gold-key`, and
+`--expected-count`). `--check-paper-splits` verifies the reference label counts
+across the six benchmarks. Reported `unsafe_f1` treats `unsafe` as the positive
+class; the paper's Overall is `macro.unsafe_f1` (unweighted mean of the six
+benchmarks). Run evaluator unit tests with:
+
+```bash
+python -m unittest -q tests/test_evaluate.py
+```
 
 ## Inference
 
